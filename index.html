@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Simulador educativo interactivo de la Ley de Ohm - Autor: Antonio ALVAREZ ABRIL">
+    <meta name="author" content="Antonio ALVAREZ ABRIL">
+    <meta name="keywords" content="Ley de Ohm, física, educación, simulador, electricidad, circuitos">
+    <title>Simulador Ley de Ohm - Antonio ALVAREZ ABRIL</title>
+    
+    <!-- React y React DOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel para JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+        
+        .app-container {
+            min-height: 100vh;
+            background: linear-gradient(to bottom right, #eff6ff, #faf5ff);
+            padding: 1.5rem;
+        }
+        
+        .max-width-container {
+            max-width: 56rem;
+            margin: 0 auto;
+        }
+        
+        .title {
+            font-size: 2.25rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            color: #7e22ce;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #4b5563;
+            margin-bottom: 0.5rem;
+        }
+        
+        .author {
+            text-align: center;
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 1.5rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1f2937;
+        }
+        
+        .text-content {
+            color: #374151;
+            line-height: 1.75;
+        }
+        
+        .info-box {
+            background: #dbeafe;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin: 1rem 0;
+        }
+        
+        .info-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .info-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .icon {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+            margin-top: 0.25rem;
+        }
+        
+        .highlight-box {
+            background: #faf5ff;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin: 1rem 0;
+        }
+        
+        .formula {
+            text-align: center;
+            font-size: 1.25rem;
+            font-family: 'Courier New', monospace;
+            background: white;
+            padding: 0.75rem;
+            border-radius: 0.25rem;
+            margin: 0.5rem 0;
+        }
+        
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(to right, #9333ea, #2563eb);
+            color: white;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            margin-top: 1.5rem;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(to right, #7e22ce, #1d4ed8);
+            transform: scale(1.02);
+        }
+        
+        .circuit-container {
+            position: relative;
+            background: linear-gradient(to bottom right, #f1f5f9, #e2e8f0);
+            border-radius: 0.75rem;
+            padding: 3rem;
+            min-height: 400px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .circuit-element {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 10;
+        }
+        
+        .battery {
+            left: 15%;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        
+        .lamp {
+            left: 50%;
+            top: 15%;
+            transform: translateX(-50%);
+        }
+        
+        .current-indicator {
+            right: 15%;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        
+        .wire {
+            position: absolute;
+            background: #fb923c;
+            z-index: 1;
+        }
+        
+        .wire-top {
+            left: 20%;
+            top: 20%;
+            width: 30%;
+            height: 4px;
+        }
+        
+        .wire-right {
+            right: 20%;
+            top: 20%;
+            width: 4px;
+            height: 30%;
+        }
+        
+        .wire-bottom {
+            left: 20%;
+            bottom: 20%;
+            width: 60%;
+            height: 4px;
+        }
+        
+        .wire-left {
+            left: 20%;
+            bottom: 20%;
+            width: 4px;
+            height: 30%;
+        }
+        
+        .value-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-weight: bold;
+            margin-top: 0.5rem;
+        }
+        
+        .battery-badge {
+            background: #dcfce7;
+            color: #15803d;
+        }
+        
+        .current-badge {
+            background: #fed7aa;
+            color: #c2410c;
+        }
+        
+        .label {
+            font-size: 0.75rem;
+            color: #4b5563;
+            margin-top: 0.25rem;
+        }
+        
+        .sublabel {
+            font-size: 0.75rem;
+            color: #6b7280;
+        }
+        
+        .slider-container {
+            background: #faf5ff;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+        }
+        
+        .slider-label {
+            display: block;
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #7e22ce;
+            margin-bottom: 0.75rem;
+        }
+        
+        .slider {
+            width: 100%;
+            height: 0.75rem;
+            border-radius: 0.5rem;
+            appearance: none;
+            cursor: pointer;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 1.5rem;
+            height: 1.5rem;
+            border-radius: 50%;
+            background: #7e22ce;
+            cursor: pointer;
+        }
+        
+        .slider::-moz-range-thumb {
+            width: 1.5rem;
+            height: 1.5rem;
+            border-radius: 50%;
+            background: #7e22ce;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.875rem;
+            color: #4b5563;
+            margin-top: 0.5rem;
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .metric-card {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            text-align: center;
+            border: 2px solid;
+        }
+        
+        .metric-voltage {
+            background: #dcfce7;
+            border-color: #86efac;
+        }
+        
+        .metric-current {
+            background: #fed7aa;
+            border-color: #fdba74;
+        }
+        
+        .metric-brightness {
+            background: #fef3c7;
+            border-color: #fde047;
+        }
+        
+        .metric-label {
+            font-size: 0.875rem;
+            color: #4b5563;
+            margin-bottom: 0.25rem;
+        }
+        
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .metric-value-voltage { color: #15803d; }
+        .metric-value-current { color: #c2410c; }
+        .metric-value-brightness { color: #a16207; }
+        
+        .tip-box {
+            margin-top: 1.5rem;
+            background: #dbeafe;
+            padding: 1rem;
+            border-radius: 0.5rem;
+        }
+        
+        .tip-text {
+            font-size: 0.875rem;
+            color: #1e40af;
+        }
+        
+        .quiz-question {
+            background: #f9fafb;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .question-text {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 1rem;
+        }
+        
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+            border: 2px solid;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .option-default {
+            background: white;
+            border-color: #e5e7eb;
+        }
+        
+        .option-default:hover {
+            background: #faf5ff;
+            border-color: #d8b4fe;
+        }
+        
+        .option-correct {
+            background: #dcfce7;
+            border-color: #22c55e;
+        }
+        
+        .option-incorrect {
+            background: #fee2e2;
+            border-color: #ef4444;
+        }
+        
+        .option-show-correct {
+            background: #f0fdf4;
+            border-color: #86efac;
+        }
+        
+        .option-disabled {
+            background: #f3f4f6;
+            border-color: #e5e7eb;
+            cursor: not-allowed;
+        }
+        
+        .feedback-box {
+            margin-top: 0.75rem;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+        }
+        
+        .feedback-correct {
+            background: #dcfce7;
+            color: #15803d;
+        }
+        
+        .feedback-incorrect {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .result-box {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            text-align: center;
+            color: white;
+        }
+        
+        .result-perfect {
+            background: linear-gradient(to right, #4ade80, #10b981);
+        }
+        
+        .result-good {
+            background: linear-gradient(to right, #60a5fa, #a855f7);
+        }
+        
+        .result-icon {
+            font-size: 3.75rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .result-title {
+            font-size: 1.875rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .result-text {
+            font-size: 1.25rem;
+        }
+        
+        .result-detail {
+            margin-top: 0.75rem;
+        }
+        
+        .btn-restart {
+            margin-top: 1.5rem;
+            background: white;
+            color: #7e22ce;
+            padding: 0.75rem 2rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-restart:hover {
+            background: #f3f4f6;
+        }
+        
+        .lamp-glow {
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            filter: blur(2rem);
+            transition: all 0.3s;
+        }
+        
+        .lamp-icon {
+            position: relative;
+            z-index: 10;
+            font-size: 4rem;
+            transition: all 0.3s;
+        }
+        
+        .electron {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: radial-gradient(circle, #fbbf24, #f59e0b);
+            border-radius: 50%;
+            box-shadow: 0 0 10px #fbbf24, 0 0 20px #f59e0b;
+            z-index: 5;
+            animation: flow-circuit 4s linear infinite;
+        }
+        
+        .electron:nth-child(6) {
+            animation-delay: -1s;
+        }
+        
+        .electron:nth-child(7) {
+            animation-delay: -2s;
+        }
+        
+        .electron:nth-child(8) {
+            animation-delay: -3s;
+        }
+        
+        @keyframes flow-circuit {
+            0% {
+                left: 20%;
+                bottom: 20%;
+            }
+            25% {
+                left: 20%;
+                bottom: 50%;
+                top: auto;
+            }
+            30% {
+                left: 20%;
+                top: 20%;
+                bottom: auto;
+            }
+            50% {
+                left: 50%;
+                top: 20%;
+                bottom: auto;
+            }
+            70% {
+                left: 80%;
+                top: 20%;
+                bottom: auto;
+            }
+            75% {
+                right: 20%;
+                left: auto;
+                top: 20%;
+                bottom: auto;
+            }
+            85% {
+                right: 20%;
+                left: auto;
+                top: 50%;
+                bottom: auto;
+            }
+            90% {
+                right: 20%;
+                left: auto;
+                top: auto;
+                bottom: 20%;
+            }
+            100% {
+                left: 20%;
+                top: auto;
+                bottom: 20%;
+                right: auto;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .title {
+                font-size: 1.875rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    
+    <script type="text/babel">
+        const { useState } = React;
+
+        function OhmLawSimulator() {
+          const [voltage, setVoltage] = useState(6);
+          const [stage, setStage] = useState('intro');
+          const [quizAnswers, setQuizAnswers] = useState({});
+          const [showFeedback, setShowFeedback] = useState({});
+
+          const resistance = 10;
+          const current = voltage / resistance;
+          const brightness = Math.min((current / 2.4) * 100, 100);
+          const electronSpeed = 4 / (voltage / 6);
+
+          const questions = [
+            {
+              id: 'q1',
+              question: '¿Cuál es la diferencia entre tensión (voltaje) y corriente?',
+              options: [
+                'La tensión es la fuerza que empuja los electrones, la corriente es la cantidad de electrones que circulan',
+                'Son lo mismo, solo tienen nombres diferentes',
+                'La tensión mide la luz, la corriente mide el calor',
+                'La tensión es negativa y la corriente es positiva'
+              ],
+              correct: 0
+            },
+            {
+              id: 'q2',
+              question: '¿Qué significa que la lámpara se encienda más cuando aumentas el voltaje?',
+              options: [
+                'Que hay menos corriente circulando',
+                'Que circula más corriente y el filamento se calienta más, emitiendo más luz',
+                'Que la batería se descarga más rápido',
+                'Que la resistencia aumenta'
+              ],
+              correct: 1
+            },
+            {
+              id: 'q3',
+              question: '¿Qué función cumple el filamento de la lámpara en el circuito?',
+              options: [
+                'Actúa como batería secundaria',
+                'Actúa como resistencia que se calienta y emite luz al paso de la corriente',
+                'Solo sirve para sostener la lámpara',
+                'Aumenta el voltaje'
+              ],
+              correct: 1
+            }
+          ];
+
+          const handleAnswer = (questionId, selectedIndex) => {
+            const question = questions.find(q => q.id === questionId);
+            const isCorrect = selectedIndex === question.correct;
+            
+            setQuizAnswers(prev => ({
+              ...prev,
+              [questionId]: selectedIndex
+            }));
+            
+            setShowFeedback(prev => ({
+              ...prev,
+              [questionId]: isCorrect
+            }));
+          };
+
+          const allCorrect = questions.every(q => quizAnswers[q.id] === q.correct);
+          const allAnswered = questions.every(q => quizAnswers[q.id] !== undefined);
+
+          return React.createElement('div', { className: 'app-container' },
+            React.createElement('div', { className: 'max-width-container' },
+              React.createElement('h1', { className: 'title' }, 'La Ley de Ohm'),
+              React.createElement('p', { className: 'subtitle' }, 'Descubre cómo funciona la electricidad'),
+              React.createElement('p', { className: 'author' }, 'Autor: Antonio ALVAREZ ABRIL'),
+
+              stage === 'intro' && React.createElement('div', { className: 'card' },
+                React.createElement('div', { className: 'section-header' },
+                  React.createElement('div', { className: 'icon' }, 'ℹ️'),
+                  React.createElement('h2', { className: 'section-title' }, '¿Cómo funciona un circuito eléctrico?')
+                ),
+                
+                React.createElement('div', { className: 'text-content' },
+                  React.createElement('p', { style: { fontSize: '1.125rem', marginBottom: '1rem' } },
+                    'Un circuito eléctrico es como un camino por donde viajan los electrones. Para que funcione necesita:'
+                  ),
+                  
+                  React.createElement('div', { className: 'info-box' },
+                    React.createElement('div', { className: 'info-item' },
+                      React.createElement('div', { className: 'icon' }, '🔋'),
+                      React.createElement('div', null,
+                        React.createElement('strong', { style: { color: '#15803d' } }, 'Batería (Fuente de voltaje):'),
+                        React.createElement('p', null, 'Proporciona la "presión" o fuerza que empuja a los electrones. Se mide en Voltios (V).')
+                      )
+                    ),
+                    
+                    React.createElement('div', { className: 'info-item' },
+                      React.createElement('div', { className: 'icon' }, '💡'),
+                      React.createElement('div', null,
+                        React.createElement('strong', { style: { color: '#a16207' } }, 'Lámpara incandescente:'),
+                        React.createElement('p', null, 'Contiene un ', React.createElement('strong', null, 'filamento'), ' (alambre muy fino) que actúa como ', React.createElement('strong', null, 'resistencia'), '. Cuando la corriente pasa por él, se calienta tanto que emite luz. ¡Es el mismo principio que descubrió Thomas Edison!')
+                      )
+                    ),
+                    
+                    React.createElement('div', { className: 'info-item' },
+                      React.createElement('div', { className: 'icon' }, '⚡'),
+                      React.createElement('div', null,
+                        React.createElement('strong', { style: { color: '#c2410c' } }, 'Cables conductores:'),
+                        React.createElement('p', null, 'Permiten que la corriente circule desde la batería, pase por la lámpara y regrese a la batería formando un circuito cerrado.')
+                      )
+                    )
+                  ),
+
+                  React.createElement('div', { className: 'highlight-box' },
+                    React.createElement('h3', { style: { fontWeight: 'bold', color: '#7e22ce', marginBottom: '0.5rem' } }, '⚡ La Ley de Ohm'),
+                    React.createElement('p', { style: { marginBottom: '0.5rem' } }, 'Esta ley explica la relación entre tres conceptos fundamentales:'),
+                    React.createElement('p', { className: 'formula' }, 'V = I × R'),
+                    React.createElement('ul', { style: { marginTop: '0.75rem', paddingLeft: '1.5rem' } },
+                      React.createElement('li', { style: { marginBottom: '0.25rem' } }, React.createElement('strong', null, 'V (Voltaje):'), ' La "presión" eléctrica (Voltios)'),
+                      React.createElement('li', { style: { marginBottom: '0.25rem' } }, React.createElement('strong', null, 'I (Corriente):'), ' La cantidad de electrones que circulan (Amperios)'),
+                      React.createElement('li', null, React.createElement('strong', null, 'R (Resistencia):'), ' La oposición al paso de corriente (Ohmios)')
+                    )
+                  ),
+
+                  React.createElement('p', { style: { fontSize: '1.125rem', fontWeight: '600', color: '#7e22ce', marginTop: '1rem' } },
+                    '¡Ahora experimenta con el simulador y observa cómo cambia el brillo de la lámpara!'
+                  )
+                ),
+
+                React.createElement('button', { 
+                  onClick: () => setStage('simulator'),
+                  className: 'btn-primary'
+                }, 'Comenzar Experimento')
+              ),
+
+              stage === 'simulator' && React.createElement(React.Fragment, null,
+                React.createElement('div', { className: 'card' },
+                  React.createElement('h2', { 
+                    className: 'section-title',
+                    style: { textAlign: 'center', marginBottom: '1.5rem' }
+                  }, 'Experimenta con el Circuito'),
+                  
+                  React.createElement('div', { className: 'circuit-container' },
+                    React.createElement('div', { className: 'wire wire-left' }),
+                    React.createElement('div', { className: 'wire wire-top' }),
+                    React.createElement('div', { className: 'wire wire-right' }),
+                    React.createElement('div', { className: 'wire wire-bottom' }),
+                    
+                    voltage > 0 && [
+                      React.createElement('div', { 
+                        key: 'e1',
+                        className: 'electron',
+                        style: { animationDuration: electronSpeed + 's' }
+                      }),
+                      React.createElement('div', { 
+                        key: 'e2',
+                        className: 'electron',
+                        style: { animationDuration: electronSpeed + 's' }
+                      }),
+                      React.createElement('div', { 
+                        key: 'e3',
+                        className: 'electron',
+                        style: { animationDuration: electronSpeed + 's' }
+                      }),
+                      React.createElement('div', { 
+                        key: 'e4',
+                        className: 'electron',
+                        style: { animationDuration: electronSpeed + 's' }
+                      })
+                    ],
+                    
+                    React.createElement('div', { className: 'circuit-element battery' },
+                      React.createElement('div', { style: { fontSize: '5rem', marginBottom: '0.5rem' } }, '🔋'),
+                      React.createElement('div', { className: 'value-badge battery-badge' }, voltage + 'V'),
+                      React.createElement('span', { className: 'label', style: { marginTop: '0.5rem' } }, 'Batería')
+                    ),
+
+                    React.createElement('div', { className: 'circuit-element lamp' },
+                      React.createElement('div', { style: { position: 'relative', display: 'flex', justifyContent: 'center', alignItems: 'center' } },
+                        React.createElement('div', { 
+                          className: 'lamp-glow',
+                          style: {
+                            backgroundColor: 'rgba(255, 223, 0, ' + (brightness / 100) + ')',
+                            width: (100 + brightness * 1.5) + 'px',
+                            height: (100 + brightness * 1.5) + 'px',
+                            left: '50%',
+                            top: '50%',
+                            transform: 'translate(-50%, -50%)',
+                          }
+                        }),
+                        React.createElement('div', { 
+                          className: 'lamp-icon',
+                          style: { 
+                            fontSize: '5rem',
+                            filter: 'brightness(' + (100 + brightness * 2) + '%) saturate(' + (100 + brightness) + '%)',
+                          }
+                        }, '💡')
+                      ),
+                      React.createElement('span', { className: 'label', style: { marginTop: '0.5rem' } }, 'Lámpara'),
+                      React.createElement('span', { className: 'sublabel' }, '(Resistencia: ' + resistance + 'Ω)')
+                    ),
+
+                    React.createElement('div', { className: 'circuit-element current-indicator' },
+                      React.createElement('div', { style: { fontSize: '4rem', marginBottom: '0.5rem' } }, '⚡'),
+                      React.createElement('div', { className: 'value-badge current-badge' }, current.toFixed(2) + 'A'),
+                      React.createElement('span', { className: 'label', style: { marginTop: '0.5rem' } }, 'Corriente')
+                    )
+                  ),
+
+                  React.createElement('div', { className: 'slider-container' },
+                    React.createElement('label', { className: 'slider-label' },
+                      'Ajusta el Voltaje de la Batería: ' + voltage + 'V'
+                    ),
+                    React.createElement('input', {
+                      type: 'range',
+                      min: '1',
+                      max: '12',
+                      step: '0.5',
+                      value: voltage,
+                      onChange: (e) => setVoltage(parseFloat(e.target.value)),
+                      className: 'slider',
+                      style: {
+                        background: 'linear-gradient(to right, #9333ea ' + ((voltage / 12) * 100) + '%, #e9d5ff ' + ((voltage / 12) * 100) + '%)'
+                      }
+                    }),
+                    React.createElement('div', { className: 'slider-labels' },
+                      React.createElement('span', null, '1V (Bajo)'),
+                      React.createElement('span', null, '12V (Alto)')
+                    )
+                  ),
+
+                  React.createElement('div', { className: 'metrics-grid' },
+                    React.createElement('div', { className: 'metric-card metric-voltage' },
+                      React.createElement('p', { className: 'metric-label' }, 'Voltaje'),
+                      React.createElement('p', { className: 'metric-value metric-value-voltage' }, voltage + ' V')
+                    ),
+                    React.createElement('div', { className: 'metric-card metric-current' },
+                      React.createElement('p', { className: 'metric-label' }, 'Corriente'),
+                      React.createElement('p', { className: 'metric-value metric-value-current' }, current.toFixed(2) + ' A')
+                    ),
+                    React.createElement('div', { className: 'metric-card metric-brightness' },
+                      React.createElement('p', { className: 'metric-label' }, 'Brillo'),
+                      React.createElement('p', { className: 'metric-value metric-value-brightness' }, brightness.toFixed(0) + '%')
+                    )
+                  ),
+
+                  React.createElement('div', { className: 'tip-box' },
+                    React.createElement('p', { className: 'tip-text' },
+                      React.createElement('strong', null, '💡 Observa:'),
+                      ' Al aumentar el voltaje, circula más corriente por el filamento de la lámpara. El filamento se calienta más y emite más luz. ¡Esto es exactamente lo que descubrió Edison!'
+                    )
+                  )
+                ),
+
+                React.createElement('button', {
+                  onClick: () => setStage('quiz'),
+                  className: 'btn-primary'
+                }, 'Continuar al Desafío')
+              ),
+
+              stage === 'quiz' && React.createElement('div', { className: 'card' },
+                React.createElement('h2', { 
+                  className: 'section-title',
+                  style: { textAlign: 'center', marginBottom: '1.5rem' }
+                }, '🎯 Desafío: Demuestra lo que aprendiste'),
+
+                React.createElement('div', null,
+                  questions.map((q, qIndex) =>
+                    React.createElement('div', { key: q.id, className: 'quiz-question' },
+                      React.createElement('p', { className: 'question-text' },
+                        (qIndex + 1) + '. ' + q.question
+                      ),
+                      React.createElement('div', null,
+                        q.options.map((option, index) => {
+                          let btnClass = 'option-btn option-default';
+                          if (quizAnswers[q.id] !== undefined) {
+                            if (quizAnswers[q.id] === index) {
+                              btnClass = index === q.correct ? 'option-btn option-correct' : 'option-btn option-incorrect';
+                            } else if (index === q.correct) {
+                              btnClass = 'option-btn option-show-correct';
+                            } else {
+                              btnClass = 'option-btn option-disabled';
+                            }
+                          }
+                          
+                          return React.createElement('button', {
+                            key: index,
+                            onClick: () => handleAnswer(q.id, index),
+                            disabled: quizAnswers[q.id] !== undefined,
+                            className: btnClass
+                          }, option);
+                        })
+                      ),
+                      showFeedback[q.id] !== undefined && React.createElement('div', {
+                        className: showFeedback[q.id] ? 'feedback-box feedback-correct' : 'feedback-box feedback-incorrect'
+                      }, showFeedback[q.id] ? '✅ ¡Correcto!' : '❌ Intenta de nuevo en la próxima')
+                    )
+                  )
+                ),
+
+                allAnswered && React.createElement('div', {
+                  className: allCorrect ? 'result-box result-perfect' : 'result-box result-good'
+                },
+                  allCorrect ? [
+                    React.createElement('div', { key: 'icon', className: 'result-icon' }, '🎉'),
+                    React.createElement('h3', { key: 'title', className: 'result-title' }, '¡EXCELENTE!'),
+                    React.createElement('p', { key: 'text', className: 'result-text' }, 'Has dominado la Ley de Ohm. ¡Felicitaciones!'),
+                    React.createElement('p', { key: 'detail', className: 'result-detail' }, 'Ahora entiendes cómo funciona la electricidad y el descubrimiento de Edison.')
+                  ] : [
+                    React.createElement('div', { key: 'icon', className: 'result-icon' }, '💪'),
+                    React.createElement('h3', { key: 'title', className: 'result-title' }, '¡Buen Intento!'),
+                    React.createElement('p', { key: 'text', className: 'result-text' }, 'Has completado el desafío. Sigue practicando para mejorar.'),
+                    React.createElement('p', { key: 'detail', className: 'result-detail' }, 'Acertaste ' + Object.values(showFeedback).filter(Boolean).length + ' de ' + questions.length + ' preguntas.')
+                  ],
+                  React.createElement('button', {
+                    onClick: () => {
+                      setStage('intro');
+                      setQuizAnswers({});
+                      setShowFeedback({});
+                    },
+                    className: 'btn-restart'
+                  }, 'Volver a Empezar')
+                )
+              )
+            )
+          );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(React.createElement(OhmLawSimulator));
+    </script>
+</body>
+</html>
